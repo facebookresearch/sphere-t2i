@@ -1,0 +1,62 @@
+name: s3edit_512
+data: data/train/captions.jsonl
+init: runs/generator_512/ckpt/latest.pt
+seed: 1
+grad_checkpoint: true
+caption_dropout: 0.1
+editing:
+  layout_data: data/layout/labels.jsonl
+  edit_data: data/edit/pairs.jsonl
+  depth_head: weights/depth_head.safetensors
+  inpaint_cover: [0.1, 0.6]
+  outpaint_band: [0.15, 0.5]
+  outpaint_most: 0.7
+  outpaint_window: [0.5, 0.8]
+  layout_partial: [0.3, 0.8]
+  layout_pixels: [0.2, 0.5]
+  layout_rest: 0.7
+  determined_deg: [12.0, 24.0]
+buckets:
+  - resolution: 512
+    batch: 240
+    weight: 1
+    encoder_size: 448
+    convnext_size: 448
+    decoder_weights: weights/decoder.safetensors
+    logit_mean: 0.4
+    logit_std: 1.0
+    cap_deg: 87.5
+    top_deg: 89.9
+    above_cap: 0.5
+    renoise_magnitude: 12.0
+loss:
+  rec_l1: 50.0
+  rec_cos: 1.0
+  con_l1: 25.0
+  con_cos: 1.0
+  pix_perceptual: 1.0
+  pix_feature: 2.0
+  pix_weight_min: 0.5
+  pix_weight_max: 20.0
+  self_l1: 10.0
+  self_cos: 1.0
+  self_perceptual: 2.0
+  self_feature: 1.0
+  self_steps: 4
+  self_start: 0
+  self_ramp: 1
+optim:
+  lr: 2.0e-05
+  min_lr: 5.0e-06
+  warmup: 500
+  restarts: []
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+train:
+  max_steps: 20000
+  stats_captions: 4096
+  workers: 2
+  log_every: 10
+  sample_every: 500
+  sample_count: 4
+  ckpt_every: 1000
